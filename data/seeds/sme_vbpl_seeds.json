@@ -1,0 +1,262 @@
+[
+  {
+    "topic": "SME support",
+    "doc_number": "04/2017/QH14",
+    "title": "Luật Hỗ trợ doanh nghiệp nhỏ và vừa 2017",
+    "priority": 1,
+    "keywords": ["doanh nghiệp nhỏ và vừa", "hỗ trợ doanh nghiệp nhỏ và vừa", "SME"]
+  },
+  {
+    "topic": "SME support",
+    "doc_number": "80/2021/NĐ-CP",
+    "title": "Nghị định hướng dẫn Luật Hỗ trợ doanh nghiệp nhỏ và vừa",
+    "priority": 1,
+    "keywords": ["Nghị định 80/2021", "hỗ trợ doanh nghiệp nhỏ và vừa", "khởi nghiệp sáng tạo"]
+  },
+  {
+    "topic": "Business registration",
+    "doc_number": "59/2020/QH14",
+    "title": "Luật Doanh nghiệp 2020",
+    "priority": 1,
+    "keywords": ["Luật Doanh nghiệp 2020", "thành lập doanh nghiệp", "vốn điều lệ"]
+  },
+  {
+    "topic": "Business registration",
+    "doc_number": "01/2021/NĐ-CP",
+    "title": "Nghị định về đăng ký doanh nghiệp",
+    "priority": 1,
+    "keywords": ["đăng ký doanh nghiệp", "hộ kinh doanh", "Nghị định 01/2021"]
+  },
+  {
+    "topic": "Tax & invoice",
+    "doc_number": "38/2019/QH14",
+    "title": "Luật Quản lý thuế 2019",
+    "priority": 1,
+    "keywords": ["Luật Quản lý thuế", "khai thuế", "mã số thuế"]
+  },
+  {
+    "topic": "Tax & invoice",
+    "doc_number": "126/2020/NĐ-CP",
+    "title": "Nghị định hướng dẫn Luật Quản lý thuế",
+    "priority": 1,
+    "keywords": ["Nghị định 126/2020", "quản lý thuế", "khai thuế"]
+  },
+  {
+    "topic": "Tax & invoice",
+    "doc_number": "123/2020/NĐ-CP",
+    "title": "Nghị định về hóa đơn, chứng từ",
+    "priority": 1,
+    "keywords": ["hóa đơn điện tử", "chứng từ", "Nghị định 123/2020"]
+  },
+  {
+    "topic": "Accounting & finance",
+    "doc_number": "133/2016/TT-BTC",
+    "title": "Thông tư hướng dẫn chế độ kế toán doanh nghiệp nhỏ và vừa",
+    "priority": 1,
+    "keywords": ["chế độ kế toán doanh nghiệp nhỏ và vừa", "báo cáo tài chính", "Thông tư 133"]
+  },
+  {
+    "topic": "Labor & insurance",
+    "doc_number": "45/2019/QH14",
+    "title": "Bộ luật Lao động 2019",
+    "priority": 1,
+    "keywords": ["Bộ luật Lao động 2019", "hợp đồng lao động", "tiền lương"]
+  },
+  {
+    "topic": "Labor & insurance",
+    "doc_number": "12/2022/NĐ-CP",
+    "title": "Nghị định xử phạt vi phạm hành chính lĩnh vực lao động, bảo hiểm xã hội",
+    "priority": 1,
+    "keywords": ["xử phạt lao động", "bảo hiểm xã hội", "chậm đóng bảo hiểm"]
+  },
+  {
+    "topic": "Procurement",
+    "doc_number": "22/2023/QH15",
+    "title": "Luật Đấu thầu 2023",
+    "priority": 2,
+    "keywords": ["Luật Đấu thầu 2023", "ưu đãi nhà thầu", "đấu thầu"]
+  },
+  {
+    "topic": "IP & commerce",
+    "doc_number": "50/2005/QH11",
+    "title": "Luật Sở hữu trí tuệ",
+    "priority": 2,
+    "keywords": ["sở hữu trí tuệ", "nhãn hiệu", "sáng chế", "văn bằng bảo hộ"]
+  },
+  {
+    "topic": "IP & commerce",
+    "doc_number": "59/2010/QH12",
+    "title": "Luật Bảo vệ quyền lợi người tiêu dùng 2010",
+    "priority": 2,
+    "keywords": ["bảo vệ người tiêu dùng", "thông tin sản phẩm", "khách hàng"]
+  },
+  {
+    "topic": "IP & commerce",
+    "doc_number": "13/2023/NĐ-CP",
+    "title": "Nghị định bảo vệ dữ liệu cá nhân",
+    "priority": 2,
+    "keywords": ["dữ liệu cá nhân", "bảo vệ dữ liệu cá nhân", "quảng cáo"]
+  },
+  {
+    "topic": "SME support",
+    "doc_number": "34/2018/NĐ-CP",
+    "title": "Nghị định về việc thành lập, tổ chức và hoạt động của Quỹ bảo lãnh tín dụng cho doanh nghiệp nhỏ và vừa",
+    "priority": 1,
+    "keywords": ["Quỹ bảo lãnh tín dụng", "doanh nghiệp nhỏ và vừa", "bảo lãnh tín dụng"]
+  },
+  {
+    "topic": "SME support",
+    "doc_number": "38/2018/NĐ-CP",
+    "title": "Nghị định quy định chi tiết về đầu tư cho doanh nghiệp nhỏ và vừa khởi nghiệp sáng tạo",
+    "priority": 1,
+    "keywords": ["khởi nghiệp sáng tạo", "đầu tư cho SME", "quỹ đầu tư khởi nghiệp"]
+  },
+  {
+    "topic": "Business registration",
+    "doc_number": "47/2021/NĐ-CP",
+    "title": "Nghị định quy định chi tiết một số điều của Luật Doanh nghiệp",
+    "priority": 1,
+    "keywords": ["Luật Doanh nghiệp", "quản trị công ty", "doanh nghiệp nhà nước"]
+  },
+  {
+    "topic": "Business registration",
+    "doc_number": "31/2021/NĐ-CP",
+    "title": "Nghị định quy định chi tiết và hướng dẫn thi hành một số điều của Luật Đầu tư",
+    "priority": 1,
+    "keywords": ["Luật Đầu tư", "điều kiện đầu tư kinh doanh", "ngành nghề đầu tư"]
+  },
+  {
+    "topic": "Tax & invoice",
+    "doc_number": "125/2020/NĐ-CP",
+    "title": "Nghị định quy định xử phạt vi phạm hành chính về thuế, hóa đơn",
+    "priority": 1,
+    "keywords": ["xử phạt thuế", "xử phạt hóa đơn", "chậm nộp thuế"]
+  },
+  {
+    "topic": "Tax & invoice",
+    "doc_number": "32/2025/TT-BTC",
+    "title": "Thông tư hướng dẫn thực hiện một số điều của Luật Quản lý thuế, Nghị định 123/2020/NĐ-CP và Nghị định 70/2025/NĐ-CP về hóa đơn, chứng từ",
+    "priority": 1,
+    "keywords": ["hóa đơn điện tử", "chứng từ điện tử", "Thông tư 32", "thay thế 78/2021/TT-BTC"],
+    "replaces_seed": "78/2021/TT-BTC"
+  },
+  {
+    "topic": "Tax & invoice",
+    "doc_number": "40/2021/TT-BTC",
+    "title": "Thông tư hướng dẫn thuế giá trị gia tăng, thuế thu nhập cá nhân và quản lý thuế đối với hộ kinh doanh, cá nhân kinh doanh",
+    "priority": 2,
+    "keywords": ["hộ kinh doanh", "thuế cá nhân kinh doanh", "khai thuế hộ kinh doanh"]
+  },
+  {
+    "topic": "Accounting & finance",
+    "doc_number": "200/2014/TT-BTC",
+    "title": "Thông tư hướng dẫn chế độ kế toán doanh nghiệp",
+    "priority": 1,
+    "keywords": ["chế độ kế toán doanh nghiệp", "báo cáo tài chính", "tài khoản kế toán"]
+  },
+  {
+    "topic": "Labor & insurance",
+    "doc_number": "145/2020/NĐ-CP",
+    "title": "Nghị định quy định chi tiết và hướng dẫn thi hành một số điều của Bộ luật Lao động về điều kiện lao động và quan hệ lao động",
+    "priority": 1,
+    "keywords": ["hợp đồng lao động", "nội quy lao động", "tiền lương", "thời giờ làm việc"]
+  },
+  {
+    "topic": "Labor & insurance",
+    "doc_number": "58/2020/NĐ-CP",
+    "title": "Nghị định quy định mức đóng bảo hiểm xã hội bắt buộc vào Quỹ bảo hiểm tai nạn lao động, bệnh nghề nghiệp",
+    "priority": 2,
+    "keywords": ["bảo hiểm xã hội bắt buộc", "tai nạn lao động", "bệnh nghề nghiệp"]
+  },
+  {
+    "topic": "Sanctions",
+    "doc_number": "122/2021/NĐ-CP",
+    "title": "Nghị định quy định xử phạt vi phạm hành chính trong lĩnh vực kế hoạch và đầu tư",
+    "priority": 1,
+    "keywords": ["xử phạt đăng ký doanh nghiệp", "vi phạm kế hoạch đầu tư", "hộ kinh doanh"]
+  },
+  {
+    "topic": "Sanctions",
+    "doc_number": "98/2020/NĐ-CP",
+    "title": "Nghị định quy định xử phạt vi phạm hành chính trong hoạt động thương mại, sản xuất buôn bán hàng giả, hàng cấm và bảo vệ quyền lợi người tiêu dùng",
+    "priority": 1,
+    "keywords": ["xử phạt thương mại", "hàng giả", "bảo vệ người tiêu dùng"]
+  },
+  {
+    "topic": "Sanctions",
+    "doc_number": "99/2013/NĐ-CP",
+    "title": "Nghị định quy định xử phạt vi phạm hành chính trong lĩnh vực sở hữu công nghiệp",
+    "priority": 2,
+    "keywords": ["xử phạt sở hữu công nghiệp", "nhãn hiệu", "kiểu dáng công nghiệp"]
+  },
+  {
+    "topic": "IP & commerce",
+    "doc_number": "36/2005/QH11",
+    "title": "Luật Thương mại 2005",
+    "priority": 1,
+    "keywords": ["Luật Thương mại", "khuyến mại", "hợp đồng thương mại", "xuất nhập khẩu"]
+  },
+  {
+    "topic": "IP & commerce",
+    "doc_number": "19/2023/QH15",
+    "title": "Luật Bảo vệ quyền lợi người tiêu dùng 2023",
+    "priority": 1,
+    "keywords": ["bảo vệ quyền lợi người tiêu dùng", "trách nhiệm doanh nghiệp", "thông tin sản phẩm"]
+  },
+  {
+    "topic": "IP & commerce",
+    "doc_number": "52/2013/NĐ-CP",
+    "title": "Nghị định về thương mại điện tử",
+    "priority": 1,
+    "keywords": ["thương mại điện tử", "sàn giao dịch thương mại điện tử", "website thương mại điện tử"]
+  },
+  {
+    "topic": "IP & commerce",
+    "doc_number": "85/2021/NĐ-CP",
+    "title": "Nghị định sửa đổi, bổ sung một số điều của Nghị định về thương mại điện tử",
+    "priority": 1,
+    "keywords": ["sàn thương mại điện tử", "khấu trừ thuế", "người bán"]
+  },
+  {
+    "topic": "IP & commerce",
+    "doc_number": "65/2023/NĐ-CP",
+    "title": "Nghị định quy định chi tiết một số điều và biện pháp thi hành Luật Sở hữu trí tuệ về sở hữu công nghiệp",
+    "priority": 1,
+    "keywords": ["sở hữu công nghiệp", "nhãn hiệu", "văn bằng bảo hộ"]
+  },
+  {
+    "topic": "Import-export",
+    "doc_number": "54/2014/QH13",
+    "title": "Luật Hải quan 2014",
+    "priority": 1,
+    "keywords": ["hải quan", "thủ tục hải quan", "kiểm tra hải quan"]
+  },
+  {
+    "topic": "Import-export",
+    "doc_number": "107/2016/QH13",
+    "title": "Luật Thuế xuất khẩu, thuế nhập khẩu 2016",
+    "priority": 1,
+    "keywords": ["thuế nhập khẩu", "thuế xuất khẩu", "miễn thuế"]
+  },
+  {
+    "topic": "Import-export",
+    "doc_number": "69/2018/NĐ-CP",
+    "title": "Nghị định quy định chi tiết một số điều của Luật Quản lý ngoại thương",
+    "priority": 2,
+    "keywords": ["quản lý ngoại thương", "xuất khẩu", "nhập khẩu", "tạm nhập tái xuất"]
+  },
+  {
+    "topic": "Import-export",
+    "doc_number": "08/2015/NĐ-CP",
+    "title": "Nghị định quy định chi tiết và biện pháp thi hành Luật Hải quan",
+    "priority": 2,
+    "keywords": ["thủ tục hải quan", "kiểm tra giám sát hải quan", "xuất nhập khẩu"]
+  },
+  {
+    "topic": "Procurement",
+    "doc_number": "24/2024/NĐ-CP",
+    "title": "Nghị định quy định chi tiết một số điều và biện pháp thi hành Luật Đấu thầu về lựa chọn nhà thầu",
+    "priority": 1,
+    "keywords": ["lựa chọn nhà thầu", "ưu đãi đấu thầu", "hồ sơ mời thầu"]
+  }
+]
