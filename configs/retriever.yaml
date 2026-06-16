@@ -1,0 +1,39 @@
+# Local retriever config. Values are documentation-friendly and can be loaded by
+# the team app later if needed.
+
+corpus:
+  chunks_path: data/processed/law_chunks.jsonl
+  min_chunk_chars: 80
+  max_chunk_chars: 1800
+  preferred_sources:
+    - vbpl.vn
+    - congbao.chinhphu.vn
+    - mpi.gov.vn
+    - mof.gov.vn
+    - gdt.gov.vn
+    - baohiemxahoi.gov.vn
+
+bm25:
+  index_dir: data/indexes/bm25
+  k1: 1.5
+  b: 0.75
+  expand_query: true
+
+dense_optional:
+  enabled: false
+  model_name: BAAI/bge-m3
+  vector_db: chromadb
+  collection_name: r2ai_legal_chunks
+  index_dir: data/indexes/chroma
+
+rerank:
+  candidate_k: 60
+  final_k: 8
+  prefer_effective_documents: true
+  prefer_structured_article_chunks: true
+  rrf_k: 60
+
+qa_handoff:
+  contexts_per_question: 8
+  output_path: outputs/retrieval_contexts.jsonl
+
