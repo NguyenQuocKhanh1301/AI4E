@@ -1,0 +1,8 @@
+CÂU HỎI:
+{{question}}
+
+NGỮ CẢNH PHÁP LÝ:
+{{context}}
+
+Hãy trả lời ngắn gọn, nêu điều kiện/ngoại lệ quan trọng và trích dẫn từng căn cứ
+bằng [số]. Không dùng kiến thức ngoài ngữ cảnh.

@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from .io_utils import read_jsonl, write_jsonl
+from .manifest import write_index_manifest
 from .schema import LegalChunk
 from .text import compact_snippet, expand_query, tokenize
 
@@ -96,5 +97,5 @@ def build_bm25_from_jsonl(chunks_path: str, index_dir: str) -> int:
     index = BM25Index()
     index.build(chunks)
     index.save(index_dir)
+    write_index_manifest(index_dir, chunks_path, len(chunks), "bm25")
     return len(chunks)
-

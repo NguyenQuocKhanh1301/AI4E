@@ -5,9 +5,11 @@ import re
 import time
 import urllib.request
 from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from .content_quality import assess_content_html
 from .io_utils import read_json, write_json
 from .text import normalize_text
 
@@ -19,6 +21,12 @@ HEADERS = {
     "Accept": "application/json",
     "Content-Type": "application/json",
     "User-Agent": "R2AI-Retriever/0.1 (+local corpus enrichment)",
+}
+
+REFERENCE_TYPE_MAP = {
+    3: "Căn cứ",
+    10: "Sửa đổi, bổ sung",
+    12: "Thay thế",
 }
 
 
@@ -79,6 +87,39 @@ def _content_from_detail(detail: dict[str, Any]) -> str:
     return ""
 
 
+def _relations_from_vbpl(vbpl: dict[str, Any]) -> tuple[dict[str, list[dict[str, Any]]], list[dict[str, Any]]]:
+    impacted: list[dict[str, Any]] = []
+    raw_relations: list[dict[str, Any]] = []
+    seen: set[tuple[int, str]] = set()
+    for reference in vbpl.get("references") or []:
+        relation_type = int(reference.get("referenceType") or 0)
+        target = reference.get("targetDocument") or {}
+        target_id = str(target.get("id") or "")
+        target_number = str(target.get("docNum") or "")
+        key = (relation_type, target_id or target_number)
+        if not key[1] or key in seen:
+            continue
+        seen.add(key)
+        raw = {
+            "reference_type": relation_type,
+            "target_id": target_id,
+            "target_doc_number": target_number,
+            "target_title": target.get("title") or "",
+        }
+        raw_relations.append(raw)
+        relation_name = REFERENCE_TYPE_MAP.get(relation_type)
+        if relation_name:
+            impacted.append(
+                {
+                    "id": target_id or target_number,
+                    "so_hieu": target_number,
+                    "ten_van_ban": target.get("title") or "",
+                    "quan_he": relation_name,
+                }
+            )
+    return {"van_ban_duoc_tac_dong": impacted, "van_ban_tac_dong": []}, raw_relations
+
+
 def _local_detail_from_vbpl(vbpl: dict[str, Any], seed: dict[str, Any] | None, existing: dict[str, Any] | None) -> dict[str, Any]:
     existing = dict(existing or {})
     seed = seed or existing.get("crawler_seed") or {}
@@ -105,12 +146,14 @@ def _local_detail_from_vbpl(vbpl: dict[str, Any], seed: dict[str, Any] | None, e
         }
     )
     extra = dict(existing.get("extra") or {})
+    relations, raw_relations = _relations_from_vbpl(vbpl)
     extra["vbpl_gateway"] = {
         "id": vbpl_id,
         "url": _detail_url(vbpl_id, title),
         "has_original_pdf": vbpl.get("hasOriginalPdf"),
         "has_ai_processed": vbpl.get("hasAIProcessed"),
         "has_clause_relation": vbpl.get("hasClauseRelation"),
+        "raw_relations": raw_relations,
     }
     existing.update(
         {
@@ -122,11 +165,13 @@ def _local_detail_from_vbpl(vbpl: dict[str, Any], seed: dict[str, Any] | None, e
                 "content_html": content_html,
                 "content_length": len(content_html),
             },
-            "luoc_do": existing.get("luoc_do") or {"van_ban_duoc_tac_dong": [], "van_ban_tac_dong": []},
+            "luoc_do": relations,
             "lich_su": existing.get("lich_su") or [],
             "files_dinh_kem": existing.get("files_dinh_kem") or [],
             "crawler_seed": seed,
             "extra": extra,
+            "crawled_at": datetime.now(timezone.utc).isoformat(),
+            "content_assessment": asdict(assess_content_html(content_html, doc_number)),
         }
     )
     return existing
@@ -147,14 +192,18 @@ class VbplGatewayClient:
         return list(data.get("items") or []) if isinstance(data, dict) else []
 
     def choose_candidate(self, doc_number: str, candidates: list[dict[str, Any]]) -> dict[str, Any] | None:
+        rows = self.choose_candidates(doc_number, candidates)
+        return rows[0] if rows else None
+
+    def choose_candidates(self, doc_number: str, candidates: list[dict[str, Any]]) -> list[dict[str, Any]]:
         target = _norm_doc_number(doc_number)
         exact = [row for row in candidates if _norm_doc_number(row.get("docNum")) == target]
         if not exact:
-            return None
+            return []
         vietnamese = [row for row in exact if not str(row.get("id") or "").startswith("vbpqta_")]
         pool = vietnamese or exact
         pool.sort(key=lambda row: (str(row.get("id") or "").startswith("vbpqta_"), str(row.get("issueDate") or "")), reverse=False)
-        return pool[0]
+        return pool
 
     def fetch_detail(self, doc_id: str) -> dict[str, Any]:
         return _api_json(DETAIL_URL.format(doc_id=doc_id))
@@ -164,18 +213,28 @@ class VbplGatewayClient:
         if not doc_number:
             return EnrichResult(doc_number="", status="skipped", message="Missing doc_number")
         candidates = self.search_by_doc_number(doc_number)
-        candidate = self.choose_candidate(doc_number, candidates)
-        if not candidate:
+        exact_candidates = self.choose_candidates(doc_number, candidates)
+        if not exact_candidates:
             return EnrichResult(doc_number=doc_number, status="not_found", message=f"No exact VBPL match among {len(candidates)} candidates")
-        vbpl_id = str(candidate.get("id") or "")
-        detail = self.fetch_detail(vbpl_id)
-        content_html = _content_from_detail(detail)
-        if not content_html:
-            return EnrichResult(doc_number=doc_number, status="empty_content", vbpl_id=vbpl_id, message="VBPL detail has no documentContent.content")
-        existing = read_json(existing_path) if existing_path and existing_path.exists() else None
-        merged = _local_detail_from_vbpl(detail, seed, existing)
-        write_json(out_path, merged)
-        return EnrichResult(doc_number=doc_number, status="ok", detail_path=str(out_path), vbpl_id=vbpl_id)
+        failures: list[str] = []
+        for candidate in exact_candidates:
+            vbpl_id = str(candidate.get("id") or "")
+            detail = self.fetch_detail(vbpl_id)
+            content_html = _content_from_detail(detail)
+            assessment = assess_content_html(content_html, doc_number)
+            if not assessment.valid:
+                failures.append(f"{vbpl_id}: {', '.join(assessment.reasons)}")
+                continue
+            existing = read_json(existing_path) if existing_path and existing_path.exists() else None
+            merged = _local_detail_from_vbpl(detail, seed, existing)
+            write_json(out_path, merged)
+            return EnrichResult(doc_number=doc_number, status="ok", detail_path=str(out_path), vbpl_id=vbpl_id)
+        return EnrichResult(
+            doc_number=doc_number,
+            status="invalid_content",
+            vbpl_id=str(exact_candidates[0].get("id") or ""),
+            message="; ".join(failures),
+        )
 
 
 def _seed_by_number(seed_path: str | Path) -> dict[str, dict[str, Any]]:
@@ -203,7 +262,9 @@ def _needs_content(path: Path) -> bool:
     except Exception:
         return True
     content = (detail.get("noi_dung") or {}).get("content_html") or ""
-    return len(str(content).strip()) < 500
+    props = detail.get("thuoc_tinh") or {}
+    expected_number = props.get("so_hieu") or (detail.get("crawler_seed") or {}).get("doc_number")
+    return not assess_content_html(str(content), expected_number).valid
 
 
 def enrich_detail_dir(seed_path: str, detail_dir: str, out_dir: str | None = None, limit: int | None = None, missing_only: bool = True) -> dict[str, Any]:
@@ -236,6 +297,7 @@ def enrich_detail_dir(seed_path: str, detail_dir: str, out_dir: str | None = Non
         "ok": sum(1 for row in results if row["status"] == "ok"),
         "skipped_has_content": sum(1 for row in results if row["status"] == "skipped_has_content"),
         "not_found": sum(1 for row in results if row["status"] == "not_found"),
+        "invalid_content": sum(1 for row in results if row["status"] == "invalid_content"),
         "error": sum(1 for row in results if row["status"] == "error"),
         "results": results,
     }

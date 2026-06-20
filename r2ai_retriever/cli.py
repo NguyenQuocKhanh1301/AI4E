@@ -11,6 +11,16 @@ from .io_utils import read_json, write_jsonl
 from .question_analysis import analyze_questions, render_markdown
 
 
+def _retriever_from_args(args: argparse.Namespace) -> HybridRetriever:
+    dense_search = None
+    if getattr(args, "dense_persist_dir", None):
+        from .dense_chroma import ChromaSearcher
+
+        searcher = ChromaSearcher(args.dense_persist_dir, args.dense_collection, args.dense_model)
+        dense_search = searcher.search
+    return HybridRetriever.from_bm25_dir(args.index_dir, dense_search=dense_search)
+
+
 def cmd_inspect_questions(args: argparse.Namespace) -> None:
     data = read_json(args.questions)
     print(f"questions={len(data)}")
@@ -19,7 +29,13 @@ def cmd_inspect_questions(args: argparse.Namespace) -> None:
 
 
 def cmd_prepare(args: argparse.Namespace) -> None:
-    n = prepare_corpus(args.detail_dir, args.articles_json, args.out)
+    n = prepare_corpus(
+        args.detail_dir,
+        args.articles_json,
+        args.out,
+        seed_path=args.seeds,
+        strict_seeds=not args.allow_missing_seeds,
+    )
     print(f"chunks={n}")
     print(f"out={args.out}")
 
@@ -31,8 +47,13 @@ def cmd_build_bm25(args: argparse.Namespace) -> None:
 
 
 def cmd_search(args: argparse.Namespace) -> None:
-    retriever = HybridRetriever.from_bm25_dir(args.index_dir)
-    results = retriever.search(args.query, top_k=args.top_k, candidate_k=args.candidate_k)
+    retriever = _retriever_from_args(args)
+    results = retriever.search(
+        args.query,
+        top_k=args.top_k,
+        candidate_k=args.candidate_k,
+        include_expired=True if args.include_expired else None,
+    )
     for row in results:
         meta = row.get("metadata") or {}
         print(f"[{row['rank']}] {row.get('rerank_score', row.get('score')):.4f} {row['citation']}")
@@ -43,11 +64,16 @@ def cmd_search(args: argparse.Namespace) -> None:
 
 
 def cmd_retrieve_questions(args: argparse.Namespace) -> None:
-    retriever = HybridRetriever.from_bm25_dir(args.index_dir)
+    retriever = _retriever_from_args(args)
     questions = read_json(args.questions)
     rows = []
     for q in questions:
-        results = retriever.search(q["question"], top_k=args.top_k, candidate_k=args.candidate_k)
+        results = retriever.search(
+            q["question"],
+            top_k=args.top_k,
+            candidate_k=args.candidate_k,
+            include_expired=True if args.include_expired else None,
+        )
         rows.append({"id": q["id"], "question": q["question"], "contexts": results})
     write_jsonl(args.out, rows)
     print(f"questions={len(rows)}")
@@ -136,6 +162,7 @@ def cmd_enrich_vbpl_gateway(args: argparse.Namespace) -> None:
     print(f"enrich_ok={report['ok']}")
     print(f"skipped_has_content={report['skipped_has_content']}")
     print(f"not_found={report['not_found']}")
+    print(f"invalid_content={report['invalid_content']}")
     print(f"error={report['error']}")
     print(f"out_dir={report['out_dir']}")
 
@@ -152,6 +179,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("prepare")
     p.add_argument("--detail-dir")
     p.add_argument("--articles-json")
+    p.add_argument("--seeds", help="Only include these document numbers and verify that every seed produced chunks.")
+    p.add_argument("--allow-missing-seeds", action="store_true")
     p.add_argument("--out", default=str(Path("data") / "processed" / "law_chunks.jsonl"))
     p.set_defaults(func=cmd_prepare)
 
@@ -165,6 +194,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--query", required=True)
     p.add_argument("--top-k", type=int, default=5)
     p.add_argument("--candidate-k", type=int, default=50)
+    p.add_argument("--dense-persist-dir")
+    p.add_argument("--dense-collection", default="r2ai_legal_chunks")
+    p.add_argument("--dense-model", default="BAAI/bge-m3")
+    p.add_argument("--include-expired", action="store_true")
     p.set_defaults(func=cmd_search)
 
     p = sub.add_parser("retrieve-questions")
@@ -173,6 +206,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", default=str(Path("outputs") / "retrieval_contexts.jsonl"))
     p.add_argument("--top-k", type=int, default=8)
     p.add_argument("--candidate-k", type=int, default=60)
+    p.add_argument("--dense-persist-dir")
+    p.add_argument("--dense-collection", default="r2ai_legal_chunks")
+    p.add_argument("--dense-model", default="BAAI/bge-m3")
+    p.add_argument("--include-expired", action="store_true")
     p.set_defaults(func=cmd_retrieve_questions)
 
     p = sub.add_parser("analyze-questions")

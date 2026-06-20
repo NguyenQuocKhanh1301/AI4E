@@ -1,0 +1,10 @@
+[
+  {"id": "sme", "question": "Doanh nghiệp nhỏ và vừa được hỗ trợ theo luật nào?", "relevant_doc_numbers": ["04/2017/QH14", "80/2021/NĐ-CP"]},
+  {"id": "registration", "question": "Thủ tục đăng ký thành lập doanh nghiệp được quy định ở đâu?", "relevant_doc_numbers": ["168/2025/NĐ-CP", "59/2020/QH14"]},
+  {"id": "tax-penalty", "question": "Doanh nghiệp chậm nộp thuế có thể bị xử phạt thế nào?", "relevant_doc_numbers": ["15/VBHN-BTC"]},
+  {"id": "invoice", "question": "Quy định hiện hành về hóa đơn điện tử là gì?", "relevant_doc_numbers": ["123/2020/NĐ-CP", "32/2025/TT-BTC"]},
+  {"id": "labor", "question": "Hợp đồng lao động phải có những nội dung nào?", "relevant_doc_numbers": ["45/2019/QH14", "145/2020/NĐ-CP"]},
+  {"id": "procurement", "question": "Quy định lựa chọn nhà thầu hiện hành nằm trong nghị định nào?", "relevant_doc_numbers": ["214/2025/NĐ-CP", "22/2023/QH15"]},
+  {"id": "privacy", "question": "Doanh nghiệp xử lý dữ liệu cá nhân phải tuân thủ luật nào?", "relevant_doc_numbers": ["91/2025/QH15"]},
+  {"id": "accounting", "question": "Chế độ kế toán doanh nghiệp hiện hành theo thông tư nào?", "relevant_doc_numbers": ["99/2025/TT-BTC"]}
+]

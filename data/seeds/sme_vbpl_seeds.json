@@ -22,10 +22,11 @@
   },
   {
     "topic": "Business registration",
-    "doc_number": "01/2021/NĐ-CP",
+    "doc_number": "168/2025/NĐ-CP",
     "title": "Nghị định về đăng ký doanh nghiệp",
     "priority": 1,
-    "keywords": ["đăng ký doanh nghiệp", "hộ kinh doanh", "Nghị định 01/2021"]
+    "keywords": ["đăng ký doanh nghiệp", "hộ kinh doanh", "Nghị định 168/2025"],
+    "replaces_seed": "01/2021/NĐ-CP"
   },
   {
     "topic": "Tax & invoice",
@@ -85,17 +86,11 @@
   },
   {
     "topic": "IP & commerce",
-    "doc_number": "59/2010/QH12",
-    "title": "Luật Bảo vệ quyền lợi người tiêu dùng 2010",
+    "doc_number": "91/2025/QH15",
+    "title": "Luật Bảo vệ dữ liệu cá nhân",
     "priority": 2,
-    "keywords": ["bảo vệ người tiêu dùng", "thông tin sản phẩm", "khách hàng"]
-  },
-  {
-    "topic": "IP & commerce",
-    "doc_number": "13/2023/NĐ-CP",
-    "title": "Nghị định bảo vệ dữ liệu cá nhân",
-    "priority": 2,
-    "keywords": ["dữ liệu cá nhân", "bảo vệ dữ liệu cá nhân", "quảng cáo"]
+    "keywords": ["dữ liệu cá nhân", "bảo vệ dữ liệu cá nhân", "quảng cáo"],
+    "replaces_seed": "13/2023/NĐ-CP"
   },
   {
     "topic": "SME support",
@@ -120,17 +115,19 @@
   },
   {
     "topic": "Business registration",
-    "doc_number": "31/2021/NĐ-CP",
+    "doc_number": "96/2026/NĐ-CP",
     "title": "Nghị định quy định chi tiết và hướng dẫn thi hành một số điều của Luật Đầu tư",
     "priority": 1,
-    "keywords": ["Luật Đầu tư", "điều kiện đầu tư kinh doanh", "ngành nghề đầu tư"]
+    "keywords": ["Luật Đầu tư", "điều kiện đầu tư kinh doanh", "ngành nghề đầu tư"],
+    "replaces_seed": "31/2021/NĐ-CP"
   },
   {
     "topic": "Tax & invoice",
-    "doc_number": "125/2020/NĐ-CP",
-    "title": "Nghị định quy định xử phạt vi phạm hành chính về thuế, hóa đơn",
+    "doc_number": "15/VBHN-BTC",
+    "title": "Văn bản hợp nhất Nghị định 125/2020/NĐ-CP quy định xử phạt vi phạm hành chính về thuế, hóa đơn",
     "priority": 1,
-    "keywords": ["xử phạt thuế", "xử phạt hóa đơn", "chậm nộp thuế"]
+    "keywords": ["xử phạt thuế", "xử phạt hóa đơn", "chậm nộp thuế", "Nghị định 125/2020", "Nghị định 310/2025"],
+    "replaces_seed": "125/2020/NĐ-CP"
   },
   {
     "topic": "Tax & invoice",
@@ -149,10 +146,11 @@
   },
   {
     "topic": "Accounting & finance",
-    "doc_number": "200/2014/TT-BTC",
+    "doc_number": "99/2025/TT-BTC",
     "title": "Thông tư hướng dẫn chế độ kế toán doanh nghiệp",
     "priority": 1,
-    "keywords": ["chế độ kế toán doanh nghiệp", "báo cáo tài chính", "tài khoản kế toán"]
+    "keywords": ["chế độ kế toán doanh nghiệp", "báo cáo tài chính", "tài khoản kế toán"],
+    "replaces_seed": "200/2014/TT-BTC"
   },
   {
     "topic": "Labor & insurance",
@@ -254,9 +252,10 @@
   },
   {
     "topic": "Procurement",
-    "doc_number": "24/2024/NĐ-CP",
+    "doc_number": "214/2025/NĐ-CP",
     "title": "Nghị định quy định chi tiết một số điều và biện pháp thi hành Luật Đấu thầu về lựa chọn nhà thầu",
     "priority": 1,
-    "keywords": ["lựa chọn nhà thầu", "ưu đãi đấu thầu", "hồ sơ mời thầu"]
+    "keywords": ["lựa chọn nhà thầu", "ưu đãi đấu thầu", "hồ sơ mời thầu"],
+    "replaces_seed": "24/2024/NĐ-CP"
   }
 ]

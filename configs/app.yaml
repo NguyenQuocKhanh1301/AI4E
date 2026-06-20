@@ -1,0 +1,10 @@
+app:
+  host: 127.0.0.1
+  port: 8000
+  top_k: 8
+  index_dir: data/indexes/bm25_chinhphu
+
+llm:
+  base_url: https://api.openai.com/v1
+  model: gpt-4.1-mini
+  api_key_env: R2AI_LLM_API_KEY

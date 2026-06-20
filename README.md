@@ -8,14 +8,13 @@ Pipeline local cho vai Retriever trong bài toán R2AI Legal Assistant:
 4. Build BM25 index chạy được ngay bằng Python chuẩn.
 5. Tùy chọn thêm dense embedding/rerank để thành Hybrid Search.
 
-## Quickstart
+## Cài đặt và kiểm tra
 
 ```powershell
-python -m r2ai_retriever.cli inspect-questions --questions .\R2AIStage1DATA.json
-python -m r2ai_retriever.cli prepare --detail-dir .\_mentor_day2_reference\R2AI_VBPL\filtered\json --out .\data\processed\law_chunks.jsonl
-python -m r2ai_retriever.cli build-bm25 --chunks .\data\processed\law_chunks.jsonl --index-dir .\data\indexes\bm25
-python -m r2ai_retriever.cli search --index-dir .\data\indexes\bm25 --query "Doanh nghiệp nhỏ và vừa được hỗ trợ gì về thuế và đất đai?"
-python -m r2ai_retriever.cli retrieve-questions --index-dir .\data\indexes\bm25 --questions .\R2AIStage1DATA.json --out .\outputs\retrieval_contexts.jsonl
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\ruff.exe check .
 ```
 
 ## Corpus SME hiện tại
@@ -25,21 +24,46 @@ Pipeline local đã được chạy trên seed SME trong `data/seeds/sme_vbpl_se
 ```powershell
 python -m r2ai_retriever.cli crawl-chinhphu --seeds .\data\seeds\sme_vbpl_seeds.json --out-dir .\data\raw\chinhphu
 python -m r2ai_retriever.cli enrich-vbpl-gateway --seeds .\data\seeds\sme_vbpl_seeds.json --detail-dir .\data\raw\chinhphu\json
+python -m r2ai_retriever.cli enrich-pdf --detail-dir .\data\raw\chinhphu\json --files-dir .\data\raw\chinhphu\files
 python -m r2ai_retriever.cli audit-corpus --detail-dir .\data\raw\chinhphu\json --seeds .\data\seeds\sme_vbpl_seeds.json --out .\outputs\corpus_audit.json
-python -m r2ai_retriever.cli prepare --detail-dir .\data\raw\chinhphu\json --out .\data\processed\law_chunks.chinhphu.jsonl
+python -m r2ai_retriever.cli prepare --detail-dir .\data\raw\chinhphu\json --seeds .\data\seeds\sme_vbpl_seeds.json --out .\data\processed\law_chunks.chinhphu.jsonl
 python -m r2ai_retriever.cli build-bm25 --chunks .\data\processed\law_chunks.chinhphu.jsonl --index-dir .\data\indexes\bm25_chinhphu
 python -m r2ai_retriever.cli retrieve-questions --index-dir .\data\indexes\bm25_chinhphu --questions .\R2AIStage1DATA.json --out .\outputs\retrieval_contexts.bm25_chinhphu.jsonl --top-k 8 --candidate-k 80
 ```
 
-Kết quả gần nhất:
+Seed chính chỉ chứa văn bản hiện hành/thay thế mới nhất. Văn bản cũ được tách sang
+`data/seeds/historical_vbpl_seeds.json` để phục vụ câu hỏi lịch sử và không làm giảm độ chính xác mặc định.
+Mỗi lần build corpus/index đều sinh manifest có phiên bản schema và SHA-256 nguồn để phát hiện dữ liệu lệch phiên bản.
 
-- 37 văn bản seed SME theo các nhóm: SME support, đăng ký kinh doanh/đầu tư, thuế-hóa đơn, kế toán, lao động-BHXH, đấu thầu, thương mại/SHTT/dữ liệu cá nhân, xử phạt, hải quan-xuất nhập khẩu.
-- Audit corpus: `content_ready=37`, `needs_text=0`.
-- Chunk/index: `24,674` chunks theo Điều/Khoản/Điểm.
-- Retrieval output: `2,000` câu hỏi trong `outputs/retrieval_contexts.bm25_chinhphu.jsonl`.
-- `78/2021/TT-BTC` đã được thay bằng `32/2025/TT-BTC` vì VBPL ghi nhận 78/2021 hết hiệu lực toàn bộ và chỉ có PDF/HTML rỗng; 32/2025 còn hiệu lực từ 2025-06-01 cho cùng chủ đề hóa đơn, chứng từ.
+Các quality gate hiện bắt buộc:
 
-Nếu chưa có corpus chính thức của nhóm, lệnh `prepare` ở trên dùng thư mục JSON local lấy từ repo mentor chỉ như dữ liệu thử nghiệm. Khi nhóm crawl từ nguồn chính thống, thay `--detail-dir` bằng thư mục JSON của nhóm.
+- Nội dung phải có cấu trúc Điều và không chứa script/CSS/footer của trang nguồn.
+- Candidate phải khớp chính xác số hiệu khi seed đã có số hiệu.
+- `prepare --seeds` dừng với lỗi nếu bất kỳ seed nào không sinh được chunk hợp lệ.
+- Chunk dài được chia ở tối đa 1.800 ký tự và giữ lại tiêu đề Điều/Khoản làm ngữ cảnh.
+- PDF scan không có text phải được OCR hoặc thay bằng nguồn toàn văn chính thức; pipeline không còn coi độ dài HTML là bằng chứng nội dung hợp lệ.
+- Truy vấn mặc định loại văn bản hết hiệu lực toàn bộ; câu hỏi lịch sử, số hiệu được nêu rõ, hoặc `--include-expired` vẫn có thể lấy văn bản cũ.
+
+Riêng `125/2020/NĐ-CP`, pipeline dùng toàn văn hợp nhất chính thức `15/VBHN-BTC` thay cho trang đính chính/PDF scan không có text. Dữ liệu thô, corpus, index và output được bỏ qua bởi Git; chỉ seed, mã nguồn và benchmark được quản lý phiên bản.
+
+## Chạy API trả lời có căn cứ
+
+```powershell
+Copy-Item .env.example .env
+$env:R2AI_INDEX_DIR="data/indexes/bm25_chinhphu"
+.\.venv\Scripts\python.exe -m uvicorn app.api:app --host 127.0.0.1 --port 8000
+```
+
+Các endpoint: `GET /health`, `POST /retrieve`, `POST /answer`. Nếu không cấu hình khóa LLM, API dùng chế độ extractive fallback local; nếu có `R2AI_LLM_API_KEY`, pipeline dùng endpoint OpenAI-compatible trong `.env`.
+
+## Đánh giá retrieval
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.evaluate --benchmark .\data\benchmarks\retrieval_smoke.json --index-dir .\data\indexes\bm25_chinhphu --out .\outputs\retrieval_benchmark.json
+.\.venv\Scripts\python.exe -m scripts.test_query --index-dir .\data\indexes\bm25_chinhphu --query "Doanh nghiệp nhỏ và vừa được hỗ trợ gì?"
+```
+
+Benchmark smoke hiện có 8 câu hỏi và kiểm tra Recall@K/MRR theo số hiệu văn bản. Đây là regression gate nhỏ, không thay thế bộ đánh giá nghiệp vụ đầy đủ.
 
 ## Cấu trúc chính
 
@@ -64,7 +88,9 @@ Baseline này cố ý không bắt buộc dependency nặng. Khi sẵn sàng nâ
 Lệnh optional khi đã cài dense dependencies:
 
 ```powershell
-pip install sentence-transformers chromadb
+python -m pip install -e ".[dense]"
 python -m r2ai_retriever.cli build-chroma --chunks .\data\processed\law_chunks.jsonl --persist-dir .\data\indexes\chroma --model BAAI/bge-m3
 python -m r2ai_retriever.cli search-chroma --persist-dir .\data\indexes\chroma --query "doanh nghiệp nhỏ và vừa được hỗ trợ thuế gì?"
 ```
+
+Để chạy hybrid thật sự (BM25 + Chroma + RRF), truyền thêm `--dense-persist-dir` cho lệnh `search` hoặc `retrieve-questions`. Chroma đồng bộ theo `chunk_id`, xóa vector không còn trong corpus và từ chối truy vấn bằng embedding model khác model đã dùng để build collection.

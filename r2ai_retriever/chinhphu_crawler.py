@@ -7,9 +7,16 @@ import urllib.parse
 import urllib.request
 from http.cookiejar import CookieJar
 from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from .content_quality import (
+    assess_content_html,
+    element_text_lines,
+    lines_to_provision_html,
+    normalized_doc_number,
+)
 from .io_utils import read_json, write_json
 from .text import normalize_text
 
@@ -194,14 +201,14 @@ class ChinhPhuCrawler:
     def _best_candidate(self, seed: dict[str, Any], candidates: list[dict[str, Any]]) -> dict[str, Any] | None:
         if not candidates:
             return None
-        seed_number = normalize_text(str(seed.get("doc_number") or "")).lower().replace(" ", "")
+        seed_number = normalized_doc_number(str(seed.get("doc_number") or ""))
         if seed_number:
             for row in candidates:
-                if normalize_text(row.get("doc_number") or "").lower().replace(" ", "") == seed_number:
+                if normalized_doc_number(row.get("doc_number") or "") == seed_number:
                     return row
-            for row in candidates:
-                if seed_number in normalize_text(row.get("doc_number") or "").lower().replace(" ", ""):
-                    return row
+            # A title-only fallback can silently attach a different legal document
+            # to a seed. If a document number is known, require an exact match.
+            return None
         title_tokens = set(normalize_text(seed.get("title") or "").lower().split())
         scored = []
         for row in candidates:
@@ -209,7 +216,8 @@ class ChinhPhuCrawler:
             score = sum(1 for token in title_tokens if token in row_text)
             scored.append((score, row))
         scored.sort(key=lambda x: x[0], reverse=True)
-        return scored[0][1] if scored and scored[0][0] > 0 else candidates[0]
+        minimum_overlap = max(2, len(title_tokens) // 3)
+        return scored[0][1] if scored and scored[0][0] >= minimum_overlap else None
 
     def fetch_detail(self, url: str, seed: dict[str, Any], candidate: dict[str, Any]) -> dict[str, Any]:
         content = self._request(url)
@@ -221,6 +229,7 @@ class ChinhPhuCrawler:
         doc_number = attrs.get("Số ký hiệu") or candidate.get("doc_number") or seed.get("doc_number") or ""
         issued = attrs.get("Ngày ban hành") or candidate.get("issued_date")
         content_html = self._extract_inline_content(content, title)
+        assessment = assess_content_html(content_html, doc_number) if content_html else None
         props = {
             "id": doc_id,
             "so_hieu": doc_number,
@@ -233,7 +242,7 @@ class ChinhPhuCrawler:
             "trang_thai_hieu_luc": "",
             "url_chi_tiet": url,
             "ngon_ngu": "vi",
-            "has_content": bool(content_html),
+            "has_content": bool(assessment and assessment.valid),
         }
         return {
             "doc_id": f"chinhphu-{doc_id}",
@@ -249,6 +258,8 @@ class ChinhPhuCrawler:
             "files_dinh_kem": [{"url": file_url, "loai_file": Path(urllib.parse.urlparse(file_url).path).suffix.upper().strip(".")} for file_url in file_urls],
             "crawler_seed": seed,
             "crawler_candidate": candidate,
+            "crawled_at": datetime.now(timezone.utc).isoformat(),
+            "content_assessment": asdict(assessment) if assessment else None,
         }
 
     def _parse_detail_attrs(self, content: str) -> dict[str, str]:
@@ -273,18 +284,11 @@ class ChinhPhuCrawler:
         return list(dict.fromkeys(urls))
 
     def _extract_inline_content(self, content: str, title: str) -> str:
-        text = normalize_text(re.sub(r"<[^>]+>", "\n", html.unescape(content)))
-        if "Điều 1." not in text and "Điều 1 " not in text:
-            return ""
-        start = re.search(r"Điều\s+1[\s.:]", text)
-        body = text[start.start() :] if start else text
-        parts = re.split(r"(?=Điều\s+\d+[a-zA-Z]?\s*[.:])", body)
-        paras = [f'<p class="prov-content">{html.escape(title)}</p>'] if title else []
-        for part in parts:
-            part = normalize_text(part)
-            if part:
-                paras.append(f'<p class="prov-article">{html.escape(part)}</p>')
-        return "\n".join(paras)
+        # The page contains metadata, scripts, styles, related documents and the
+        # footer after this element. Capturing the whole page makes the last
+        # article absorb all of that page chrome.
+        lines = element_text_lines(content, "block_detail")
+        return lines_to_provision_html(lines)
 
     def _to_iso_date(self, value: str | None) -> str | None:
         if not value:
