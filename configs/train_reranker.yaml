@@ -1,0 +1,5 @@
+model_name: BAAI/bge-reranker-v2-m3
+epochs: 1
+batch_size: 16
+seed: 42
+output_dir: outputs/models/reranker

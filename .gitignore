@@ -1,6 +1,10 @@
 __pycache__/
 *.py[cod]
 .venv/
+.env
+.coverage
+*.egg-info/
+build/
 data/raw/
 data/processed/
 data/indexes/

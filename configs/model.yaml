@@ -1,0 +1,8 @@
+embedding:
+  model: BAAI/bge-m3
+  normalize: true
+
+generation:
+  model: gpt-4.1-mini
+  temperature: 0
+  max_context_chars: 12000

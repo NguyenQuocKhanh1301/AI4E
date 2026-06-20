@@ -1,0 +1,5 @@
+mode: evaluation_only
+base_model: null
+dataset_path: outputs/qa_training.jsonl
+output_dir: outputs/models/llm
+require_citations: true

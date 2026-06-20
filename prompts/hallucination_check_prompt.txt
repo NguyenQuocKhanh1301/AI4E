@@ -1,0 +1,3 @@
+Kiểm tra câu trả lời chỉ dựa trên các nguồn đã đánh số. Liệt kê mọi mệnh đề pháp
+lý không có căn cứ, citation không tồn tại hoặc văn bản hết hiệu lực bị dùng sai
+bối cảnh thời gian.

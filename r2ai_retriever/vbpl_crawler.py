@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import html
 import re
 import time
 import urllib.parse
@@ -9,6 +10,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+from .content_quality import assess_content_html, provision_blocks_to_html, provision_elements
 from .io_utils import read_json, write_json
 from .text import normalize_text
 
@@ -137,6 +139,9 @@ class VbplCrawler:
         title = self._extract_title(content) or (seed or {}).get("title") or ""
         doc_number = (seed or {}).get("doc_number") or self._extract_doc_number(content) or ""
         content_html = self._extract_content_html(content)
+        assessment = assess_content_html(content_html, doc_number) if content_html else None
+        if not assessment or not assessment.valid:
+            return None
         props = {
             "id": doc_id,
             "so_hieu": doc_number,
@@ -149,7 +154,7 @@ class VbplCrawler:
             "trang_thai_hieu_luc": "",
             "url_chi_tiet": url,
             "ngon_ngu": "vi",
-            "has_content": bool(content_html),
+            "has_content": True,
         }
         return {
             "doc_id": doc_id,
@@ -165,6 +170,7 @@ class VbplCrawler:
             "files_dinh_kem": [],
             "crawler_seed": seed or {},
             "crawler_content_type": content_type,
+            "content_assessment": asdict(assessment),
         }
 
     def _extract_title(self, content: str) -> str:
@@ -183,14 +189,15 @@ class VbplCrawler:
         return match.group(0) if match else ""
 
     def _extract_content_html(self, content: str) -> str:
-        if "prov-article" in content:
-            body_match = re.search(r"(<(?:p|div)[^>]+class=[\"'][^\"']*prov-article[\s\S]+)", content, flags=re.IGNORECASE)
-            return body_match.group(1) if body_match else content
+        blocks = provision_elements(content)
+        if blocks:
+            return provision_blocks_to_html(blocks)
         next_payload = self._extract_next_payload_text(content)
         if next_payload:
             return self._plain_text_to_article_html(next_payload)
-        text = normalize_text(re.sub(r"<[^>]+>", "\n", content))
-        return self._plain_text_to_article_html(text)
+        # Do not turn an arbitrary full webpage into legal content. A missing
+        # body is safer than indexing menus, scripts and footer text.
+        return ""
 
     def _extract_next_payload_text(self, content: str) -> str:
         chunks = re.findall(r'self\.__next_f\.push\(\[1,"([\s\S]*?)"\]\)</script>', content)
@@ -207,14 +214,14 @@ class VbplCrawler:
         return normalize_text(text)
 
     def _plain_text_to_article_html(self, text: str) -> str:
-        parts = re.split(r"(?=Điều\s+\d+[a-zA-Z]?\s*[.:])", text)
+        parts = re.split(r"(?im)(?=^\s*Điều\s+\d+[a-zA-Z]?\s*(?:[.:]|$))", text)
         paras = []
         for part in parts:
             part = normalize_text(part)
             if not part:
                 continue
             cls = "prov-article" if re.match(r"Điều\s+\d+", part, re.IGNORECASE) else "prov-content"
-            paras.append(f'<p class="{cls}">{part}</p>')
+            paras.append(f'<p class="{cls}">{html.escape(part)}</p>')
         return "\n".join(paras)
 
     def _infer_doc_type(self, doc_number: str, title: str) -> str:

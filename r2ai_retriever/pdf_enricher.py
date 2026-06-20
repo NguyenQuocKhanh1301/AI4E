@@ -8,6 +8,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from .content_quality import assess_content_html
 from .io_utils import read_json, write_json
 from .text import normalize_text
 
@@ -112,14 +113,20 @@ def enrich_detail_pdf(detail_path: Path, files_dir: Path, download: bool = True,
 
     merged_text = normalize_text("\n".join(extracted_texts))
     content_html = _text_to_content_html(merged_text, title)
-    if content_html:
+    assessment = assess_content_html(content_html, props.get("so_hieu")) if content_html else None
+    if assessment and assessment.valid:
         detail.setdefault("noi_dung", {})
         detail["noi_dung"]["content_html"] = content_html
         detail["noi_dung"]["content_length"] = len(content_html)
         detail["noi_dung"]["pdf_text_length"] = len(merged_text)
         detail.setdefault("thuoc_tinh", {})
         detail["thuoc_tinh"]["has_content"] = True
-    detail["pdf_enrichment"] = {"files": file_reports, "merged_text_length": len(merged_text)}
+    detail["pdf_enrichment"] = {
+        "files": file_reports,
+        "merged_text_length": len(merged_text),
+        "content_valid": bool(assessment and assessment.valid),
+        "quality_reasons": list(assessment.reasons) if assessment else ["empty_extracted_text"],
+    }
     write_json(detail_path, detail)
     return detail["pdf_enrichment"]
 
@@ -133,7 +140,7 @@ def enrich_detail_dir(detail_dir: str, files_dir: str, limit: int | None = None,
     for path in detail_paths:
         try:
             report = enrich_detail_pdf(path, out_files_dir, download=download)
-            status = "ok" if report.get("merged_text_length", 0) > 0 else "empty"
+            status = "ok" if report.get("content_valid") else "empty"
             results.append({"path": str(path), "status": status, "report": report})
         except Exception as exc:
             results.append({"path": str(path), "status": "error", "message": str(exc)})

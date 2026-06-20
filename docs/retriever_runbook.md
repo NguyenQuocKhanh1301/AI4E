@@ -16,24 +16,21 @@ python -m r2ai_retriever.cli build-bm25 --chunks .\data\processed\law_chunks.jso
 python -m r2ai_retriever.cli retrieve-questions --index-dir .\data\indexes\bm25 --questions .\R2AIStage1DATA.json --out .\outputs\retrieval_contexts.jsonl
 ```
 
-## Luồng đã chốt cho branch AI4E_Nhat
+## Luồng dữ liệu chính thức cho vai Retriever
 
 ```powershell
 python -m r2ai_retriever.cli crawl-chinhphu --seeds .\data\seeds\sme_vbpl_seeds.json --out-dir .\data\raw\chinhphu
 python -m r2ai_retriever.cli enrich-vbpl-gateway --seeds .\data\seeds\sme_vbpl_seeds.json --detail-dir .\data\raw\chinhphu\json
+python -m r2ai_retriever.cli enrich-pdf --detail-dir .\data\raw\chinhphu\json --files-dir .\data\raw\chinhphu\files
 python -m r2ai_retriever.cli audit-corpus --detail-dir .\data\raw\chinhphu\json --seeds .\data\seeds\sme_vbpl_seeds.json --out .\outputs\corpus_audit.json
-python -m r2ai_retriever.cli prepare --detail-dir .\data\raw\chinhphu\json --out .\data\processed\law_chunks.chinhphu.jsonl
+python -m r2ai_retriever.cli prepare --detail-dir .\data\raw\chinhphu\json --seeds .\data\seeds\sme_vbpl_seeds.json --out .\data\processed\law_chunks.chinhphu.jsonl
 python -m r2ai_retriever.cli build-bm25 --chunks .\data\processed\law_chunks.chinhphu.jsonl --index-dir .\data\indexes\bm25_chinhphu
 python -m r2ai_retriever.cli retrieve-questions --index-dir .\data\indexes\bm25_chinhphu --questions .\R2AIStage1DATA.json --out .\outputs\retrieval_contexts.bm25_chinhphu.jsonl --top-k 8 --candidate-k 80
 ```
 
-Kết quả kiểm chứng local:
+Không dùng số lượng ký tự để kết luận corpus đã sẵn sàng. `audit-corpus` phải báo `needs_text=0`, không có `source_mismatches`, và `prepare --seeds` phải hoàn tất ở strict mode trước khi build index. `orphan_details` là dữ liệu cũ không còn trong active seed và bị loại khỏi corpus. Dense/Chroma là optional; cài extra `.[dense]` trước khi build dense.
 
-- `corpus_audit`: 37/37 văn bản seed có text, `needs_text=0`.
-- `prepare`: 24,674 chunks.
-- `build-bm25`: 24,674 chunks đã index.
-- `retrieve-questions`: 2,000 câu hỏi đã có `contexts`.
-- Dense/Chroma là optional vì máy hiện chưa có `chromadb` và `sentence-transformers`; cài dependency trước khi build dense.
+Active seed chỉ chứa văn bản hiện hành. Dùng `data/seeds/historical_vbpl_seeds.json` và `--include-expired` khi đánh giá câu hỏi lịch sử. Không trộn lại các seed cũ vào corpus mặc định nếu chưa kiểm tra quan hệ thay thế/sửa đổi.
 
 ## Contract Với Module QA
 
@@ -77,3 +74,5 @@ QA nên bắt buộc LLM:
 - Câu hỏi có từ viết tắt như SME/BHXH/GTGT vẫn truy được nhờ query expansion.
 - Ít nhất 3 context đầu phải cùng chủ đề câu hỏi.
 - Với câu hỏi xử phạt, ưu tiên nghị định xử phạt và điều/khoản quy định biện pháp khắc phục.
+- Corpus/index phải có manifest SHA-256 tương ứng; nếu hash nguồn thay đổi thì build lại index.
+- Chạy `python -m scripts.evaluate` và lưu Recall@K/MRR trước khi bàn giao.

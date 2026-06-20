@@ -1,0 +1,21 @@
+corpus:
+  chunks_path: data/processed/law_chunks.chinhphu.jsonl
+  seeds_path: data/seeds/sme_vbpl_seeds.json
+  strict_seed_coverage: true
+  min_chunk_chars: 80
+  max_chunk_chars: 1800
+
+retrieval:
+  bm25_index_dir: data/indexes/bm25_chinhphu
+  candidate_k: 80
+  final_k: 8
+  dense:
+    enabled: false
+    persist_dir: data/indexes/chroma
+    collection: r2ai_legal_chunks
+    model: BAAI/bge-m3
+
+quality:
+  reject_page_chrome: true
+  require_article_headings: true
+  require_exact_candidate_doc_number: true

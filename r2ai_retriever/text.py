@@ -5,7 +5,7 @@ import unicodedata
 
 
 LEGAL_TOKEN_RE = re.compile(
-    r"\d+/\d{4}/[a-zđ-]+|[a-zà-ỹđ]+|\d+[a-z]?",
+    r"\d+/\d{4}/[a-zđ0-9-]+|[a-zà-ỹđ]+|\d+[a-z]?",
     re.IGNORECASE,
 )
 
@@ -53,7 +53,7 @@ def tokenize(text: str, keep_stopwords: bool = False) -> list[str]:
     tokens = LEGAL_TOKEN_RE.findall(text)
     if keep_stopwords:
         return tokens
-    return [t for t in tokens if t not in STOPWORDS and len(t) > 1]
+    return [t for t in tokens if t not in STOPWORDS and (len(t) > 1 or t.isdigit())]
 
 
 def expand_query(query: str) -> str:
@@ -73,4 +73,3 @@ def compact_snippet(text: str, max_chars: int = 700) -> str:
         return text
     cut = text[:max_chars].rsplit(" ", 1)[0]
     return f"{cut}..."
-

@@ -5,12 +5,13 @@ import re
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 
+from .content_quality import ARTICLE_HEADING_RE, provision_elements, visible_text
 from .text import normalize_text
 
 
-ARTICLE_RE = re.compile(r"^Điều\s+(\d+[a-zA-Z]?)\s*[.:]?\s*(.*)", re.IGNORECASE)
-CLAUSE_RE = re.compile(r"^(\d+[a-zA-Z]?)\.\s+(.+)")
-POINT_RE = re.compile(r"^([a-zA-ZđĐ])\)\s+(.+)")
+ARTICLE_RE = ARTICLE_HEADING_RE
+CLAUSE_RE = re.compile(r"^(\d+[a-zA-Z]?)\.\s*(.*)$")
+POINT_RE = re.compile(r"^([a-zA-ZđĐ])\)\s*(.*)$")
 CHAPTER_RE = re.compile(r"^Chương\s+([IVXLCDM]+|\d+)\b\s*(.*)", re.IGNORECASE)
 SECTION_RE = re.compile(r"^Mục\s+(\d+)\b\s*(.*)", re.IGNORECASE)
 
@@ -75,12 +76,14 @@ class _ProvHtmlParser(HTMLParser):
 
 
 def html_to_blocks(content_html: str) -> list[LawBlock]:
+    structured = provision_elements(content_html or "")
+    if structured:
+        return [LawBlock(kind, text) for kind, text in structured]
     parser = _ProvHtmlParser()
     parser.feed(content_html or "")
     if parser.blocks:
         return parser.blocks
-    text = re.sub(r"<[^>]+>", "\n", content_html or "")
-    text = html.unescape(text)
+    text = visible_text(content_html or "")
     return [LawBlock("content", line.strip()) for line in normalize_text(text).split("\n") if line.strip()]
 
 
@@ -95,6 +98,7 @@ def parse_articles(content_html: str) -> list[ArticleNode]:
         text = block.text
         if CHAPTER_RE.match(text):
             chapter = normalize_text(text)
+            section = None
             continue
         if SECTION_RE.match(text):
             section = normalize_text(text)
@@ -135,7 +139,13 @@ def split_article_to_units(article: ArticleNode) -> list[dict[str, str | None]]:
         )
         buffer = []
 
-    for line in article.lines:
+    lines: list[str] = []
+    for block_text in article.lines:
+        lines.extend(normalize_text(line) for line in block_text.splitlines() if normalize_text(line))
+    if lines and ARTICLE_RE.match(lines[0]):
+        lines = lines[1:]
+
+    for line in lines:
         clause = CLAUSE_RE.match(line)
         point = POINT_RE.match(line)
         if clause:
@@ -150,5 +160,6 @@ def split_article_to_units(article: ArticleNode) -> list[dict[str, str | None]]:
         else:
             buffer.append(line)
     flush()
-    return units or [{"article": article.article, "clause": None, "point": None, "text": article.text}]
-
+    if units:
+        return units
+    return [{"article": article.article, "clause": None, "point": None, "text": article.text}]

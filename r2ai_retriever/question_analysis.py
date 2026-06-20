@@ -56,7 +56,7 @@ def analyze_questions(rows: list[dict[str, Any]], top_terms: int = 40) -> dict[s
 
 
 def render_markdown(report: dict[str, Any]) -> str:
-    lines = [f"# Question Topic Report", "", f"Total questions: {report['n_questions']}", "", "## Topics", ""]
+    lines = ["# Question Topic Report", "", f"Total questions: {report['n_questions']}", "", "## Topics", ""]
     for item in report["topics"]:
         lines.append(f"### {item['topic']} - {item['count']}")
         for sample in item["samples"]:
