@@ -1,0 +1,13 @@
+CONTEXT:
+{context}
+
+QUESTION:
+{question}
+
+Hãy trả lời câu hỏi pháp lý trên theo đúng 4 phần bắt buộc theo thứ tự:
+[Cảnh báo] → [Căn cứ] → [Phân tích] → [Kết luận]
+
+Yêu cầu:
+- Chỉ sử dụng thông tin có trong CONTEXT ở trên.
+- Không được bịa điều luật, số văn bản, mức phạt hoặc thời hạn.
+- Nếu CONTEXT không đủ căn cứ, phải từ chối trả lời và nêu lý do.

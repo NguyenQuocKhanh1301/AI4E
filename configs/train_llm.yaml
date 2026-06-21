@@ -1,0 +1,86 @@
+# ============================================================
+# LLM Fine-tuning Configuration — Vietnamese Legal RAG
+# ============================================================
+# Primary model: Qwen/Qwen2.5-14B-Instruct (QLoRA, 4-bit)
+#
+# Candidate models — evaluate before finalising:
+#   - Qwen/Qwen2.5-14B-Instruct    (default; best size/quality trade-off)
+#   - Qwen/Qwen2.5-7B-Instruct     (lighter; fits in 16 GB VRAM)
+#   - meta-llama/Llama-3.1-8B-Instruct  (strong multilingual baseline)
+
+model:
+  name: Qwen/Qwen2.5-14B-Instruct
+  # name: Qwen/Qwen2.5-7B-Instruct
+  # name: meta-llama/Llama-3.1-8B-Instruct
+  trust_remote_code: true
+  torch_dtype: bfloat16          # bfloat16 preferred on Ampere+ GPUs
+
+quantization:
+  load_in_4bit: true
+  bnb_4bit_compute_dtype: bfloat16
+  bnb_4bit_quant_type: nf4       # NF4 outperforms FP4 for QLoRA
+  bnb_4bit_use_double_quant: true  # second quantisation saves ~0.4 bits/param
+
+lora:
+  r: 16
+  alpha: 32                      # alpha/r = 2 is a common stable ratio
+  dropout: 0.05
+  bias: none
+  task_type: CAUSAL_LM
+  # Target all projection layers — important for instruction-following tasks
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+tokenizer:
+  max_seq_length: 8192           # legal contexts can be long
+  padding_side: right
+
+data:
+  train_file: data/llm/train.jsonl
+  val_file: data/llm/val.jsonl
+  # Supported case_type values per record:
+  #   enough_context       — context has direct legal basis; model must answer
+  #   insufficient_context — context lacks legal basis; model must refuse
+  #   noisy_context        — context has irrelevant chunks; model must filter
+  packing: false                 # disable sequence packing for chat data
+
+training:
+  method: qlora
+  output_dir: checkpoints/legal-qwen14b
+  num_train_epochs: 3
+  per_device_train_batch_size: 1
+  per_device_eval_batch_size: 1
+  gradient_accumulation_steps: 16   # effective batch = 16
+  gradient_checkpointing: true
+  learning_rate: 2.0e-5
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.05
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  optim: paged_adamw_8bit        # paged optimiser reduces GPU memory peaks
+  fp16: false
+  bf16: true
+  dataloader_num_workers: 0
+  remove_unused_columns: false
+  group_by_length: true          # reduces padding waste
+
+evaluation:
+  eval_strategy: epoch
+  save_strategy: epoch
+  load_best_model_at_end: true
+  metric_for_best_model: eval_loss
+  greater_is_better: false
+  save_total_limit: 2            # keep only the two best checkpoints
+
+logging:
+  logging_steps: 10
+  report_to: none
+  # To enable Weights & Biases logging:
+  #   export WANDB_PROJECT=legal-llm-vn
+  #   then set report_to: wandb

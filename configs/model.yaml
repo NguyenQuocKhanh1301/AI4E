@@ -1,0 +1,34 @@
+# ============================================================
+# Inference Configuration — Fine-tuned Vietnamese Legal LLM
+# ============================================================
+# Used by: ai_builder/llm_client.py and training/llm/evaluate_llm.py
+# ============================================================
+
+base_model:
+  name: Qwen/Qwen2.5-14B-Instruct
+  # name: Qwen/Qwen2.5-7B-Instruct
+  # name: meta-llama/Llama-3.1-8B-Instruct
+  trust_remote_code: true
+  torch_dtype: bfloat16
+
+adapter:
+  # Path to saved LoRA adapter directory (output of train_llm.py).
+  # Set to null to run the base model without any adapter.
+  path: checkpoints/legal-qwen14b
+
+quantization:
+  load_in_4bit: true
+  bnb_4bit_compute_dtype: bfloat16
+  bnb_4bit_quant_type: nf4
+  bnb_4bit_use_double_quant: true
+
+generation:
+  temperature: 0.1               # low temperature for deterministic legal answers
+  top_p: 0.8
+  max_new_tokens: 1024
+  do_sample: true
+  repetition_penalty: 1.1        # mild penalty to avoid looped output
+
+prompt:
+  system_prompt: prompts/system_prompt.txt
+  legal_answer_prompt: prompts/legal_answer_prompt.txt

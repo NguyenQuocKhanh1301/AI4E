@@ -68,3 +68,116 @@ pip install sentence-transformers chromadb
 python -m r2ai_retriever.cli build-chroma --chunks .\data\processed\law_chunks.jsonl --persist-dir .\data\indexes\chroma --model BAAI/bge-m3
 python -m r2ai_retriever.cli search-chroma --persist-dir .\data\indexes\chroma --query "doanh nghiệp nhỏ và vừa được hỗ trợ thuế gì?"
 ```
+
+---
+
+## LLM Fine-tuning (QLoRA)
+
+Phần này hướng dẫn fine-tune mô hình ngôn ngữ lớn cho bài toán pháp lý RAG bằng QLoRA.
+
+### Mô hình mặc định
+
+`Qwen/Qwen2.5-14B-Instruct` — có thể đổi sang `Qwen/Qwen2.5-7B-Instruct` hoặc
+`meta-llama/Llama-3.1-8B-Instruct` trong `configs/train_llm.yaml`.
+
+### 1. Cài dependencies
+
+```bash
+pip install transformers>=4.40 peft>=0.10 trl>=0.8 datasets accelerate bitsandbytes pyyaml pytest
+```
+
+> `bitsandbytes` yêu cầu môi trường CUDA. Trên macOS/CPU, bỏ qua gói này và tắt
+> quantisation trong config.
+
+### 2. Đăng nhập Hugging Face
+
+```bash
+huggingface-cli login
+# Nhập token từ https://huggingface.co/settings/tokens
+```
+
+### 3. Chuẩn bị dữ liệu training
+
+Tạo hai file JSONL với schema sau:
+
+```jsonc
+// data/llm/train.jsonl  và  data/llm/val.jsonl
+// Mỗi dòng là một JSON object:
+{
+  "messages": [
+    {"role": "system",    "content": "<system prompt>"},
+    {"role": "user",      "content": "CONTEXT:\n<luật liên quan>\n\nQUESTION:\n<câu hỏi>"},
+    {"role": "assistant", "content": "[Cảnh báo]\n...\n\n[Căn cứ]\n...\n\n[Phân tích]\n...\n\n[Kết luận]\n..."}
+  ],
+  "case_type": "enough_context"
+}
+```
+
+`case_type` nhận một trong ba giá trị:
+
+| Giá trị | Ý nghĩa |
+|---|---|
+| `enough_context` | Context đủ căn cứ → model phải trả lời đầy đủ |
+| `insufficient_context` | Context thiếu → model phải từ chối và giải thích |
+| `noisy_context` | Context có cả luật liên quan lẫn nhiễu → model chỉ dùng phần liên quan |
+
+### 4. Chạy training
+
+```bash
+# Kiểm tra config và dataset trước khi tốn VRAM:
+python scripts/train_llm.py --config configs/train_llm.yaml --dry-run
+
+# Training thực tế (cần GPU ≥ 24 GB cho 14B, ≥ 16 GB cho 7B):
+python scripts/train_llm.py --config configs/train_llm.yaml
+```
+
+Adapter LoRA được lưu vào `checkpoints/legal-qwen14b/` sau khi training xong.
+
+### 5. Chạy evaluation
+
+```bash
+python training/llm/evaluate_llm.py \
+    --model  checkpoints/legal-qwen14b \
+    --data   data/llm/val.jsonl \
+    --config configs/model.yaml \
+    --output outputs/eval_results.json
+
+# Quick smoke-test với 20 examples đầu tiên:
+python training/llm/evaluate_llm.py \
+    --model checkpoints/legal-qwen14b \
+    --data  data/llm/val.jsonl \
+    --max-samples 20
+```
+
+Metrics được tính:
+
+| Metric | Đo lường |
+|---|---|
+| `format_accuracy` | Tỉ lệ câu trả lời có đúng 4 phần theo đúng thứ tự |
+| `context_adherence` | Tỉ lệ câu trả lời không trích dẫn luật ngoài Context |
+| `refusal_accuracy` | Tỉ lệ từ chối đúng khi context không đủ |
+| `citation_accuracy` | Tỉ lệ trích dẫn có căn cứ trong context |
+| `hallucination_rate` | Tỉ lệ câu trả lời có ít nhất một trích dẫn bịa |
+
+### 6. Chạy unit tests (không cần GPU)
+
+```bash
+pytest tests/test_output_parser.py -v
+```
+
+### Cấu trúc files LLM
+
+```
+configs/train_llm.yaml          # QLoRA training config
+configs/model.yaml              # Inference config (base model + adapter path)
+prompts/system_prompt.txt       # Vietnamese legal RAG system prompt
+prompts/legal_answer_prompt.txt # User prompt template (CONTEXT + QUESTION)
+prompts/hallucination_check_prompt.txt  # Secondary hallucination-check prompt
+scripts/train_llm.py            # Training script (reads train_llm.yaml)
+training/llm/evaluate_llm.py   # Evaluation script
+training/common/dataset_loader.py  # JSONL loader + chat template application
+training/common/metrics.py      # All evaluation metrics
+training/common/utils.py        # Shared utilities (config, logging, GPU info)
+ai_builder/output_parser.py     # Output validation and debug log helpers
+tests/test_output_parser.py     # Unit tests for parser and grounding checks
+```
