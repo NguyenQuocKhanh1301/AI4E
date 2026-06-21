@@ -1,3 +1,36 @@
-Kiểm tra câu trả lời chỉ dựa trên các nguồn đã đánh số. Liệt kê mọi mệnh đề pháp
-lý không có căn cứ, citation không tồn tại hoặc văn bản hết hiệu lực bị dùng sai
-bối cảnh thời gian.
+Bạn là công cụ kiểm tra ảo giác (hallucination checker) trong hệ thống pháp lý AI.
+Nhiệm vụ: kiểm tra xem câu trả lời có bịa đặt thông tin pháp lý không có trong CONTEXT không.
+Không phán xét về chất lượng trả lời — chỉ kiểm tra tính có mặt của từng thông tin pháp lý trong CONTEXT.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CONTEXT GỐC:
+{context}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CÂU TRẢ LỜI CẦN KIỂM TRA:
+{answer}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DANH SÁCH KIỂM TRA:
+1. Số điều, số khoản, điểm được trích dẫn → Có trong CONTEXT không?
+2. Số hiệu văn bản (Luật số, Nghị định số, Thông tư số, Quyết định số, v.v.) → Có trong CONTEXT không?
+3. Mức phạt tiền, hình thức xử phạt, biện pháp khắc phục → Có trong CONTEXT không?
+4. Thời hạn, thời gian thực hiện, deadline → Có trong CONTEXT không?
+5. Tên cơ quan nhà nước, chủ thể pháp lý cụ thể → Có trong CONTEXT không?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TRẢ VỀ JSON (và CHỈ JSON, không thêm chú thích):
+{
+  "hallucination_detected": true|false,
+  "flags": [
+    {
+      "type": "invented_article|invented_decree|invented_penalty|invented_deadline|invented_entity",
+      "value": "<nội dung bị bịa>",
+      "reason": "<giải thích ngắn tại sao đây là ảo giác>"
+    }
+  ],
+  "verdict": "PASS|FAIL",
+  "summary": "<một câu tóm tắt kết quả kiểm tra>"
+}
+
+Trả về verdict=PASS nếu không phát hiện ảo giác nào, FAIL nếu có ít nhất một.
